@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>骚货认证局 · 官方骚货认证</title>
+<style>
+:root{--paper:#FBF3EA;--red:#D7263D}
+body{font-family:sans-serif;background:#EADFD3;margin:0}
+#app{max-width:520px;margin:0 auto;background:var(--paper);min-height:100vh}
+.btn{padding:12px 20px;border-radius:12px;font-weight:700;border:0;cursor:pointer}
+.btn.primary{background:var(--red);color:#fff}
+.page{display:none;padding:20px}
+.page.on{display:block}
+.chip{padding:8px 12px;border-radius:20px;border:1.5px solid #eee;background:#fff;margin:4px;display:inline-block;cursor:pointer}
+.chip.on{background:#FFF0F3;border-color:var(--red);color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="modal on" id="mdAge" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center">
+<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px">
+<h3>🔞 成年确认</h3>
+<p>本站为成人内容，仅面向已满18岁的用户。</p>
+<label><input type="checkbox" id="ageChk"> 我已满18岁</label><br><br>
+<button class="btn primary" id="ageYes">进入</button>
+</div>
+</div>
+<section class="page on" id="pg-home">
+<h1 style="text-align:center;color:#D7263D">骚货认证局</h1>
+<p style="text-align:center">全网统一骚货资格认证 · 盖章即生效</p>
+<div style="text-align:center;margin:20px">
+<button class="btn" data-g="f" style="margin:0 8px">♀ 雌性</button>
+<button class="btn" data-g="m" style="margin:0 8px">♂ 雄性</button>
+</div>
+<button class="btn primary" id="btnStart" style="display:block;margin:20px auto;width:80%">开始认证</button>
+</section>
+<section class="page" id="pg-pick">
+<header><button onclick="go('home')">←</button> <b id="pickTitle">骚货认证</b></header>
+<div id="mCount" style="padding:10px">已选 0 条</div>
+<main id="sections"></main>
+<footer style="position:fixed;bottom:0;background:#fff;padding:10px;width:100%;max-width:520px">
+<button class="btn" id="btnToResult">去认证</button>
+</footer>
+</section>
+<section class="page" id="pg-result">
+<header><button onclick="go('pick')">←</button> 认证结果</header>
+<div style="text-align:center;padding:20px">
+<h2 id="rTitle"></h2>
+<p id="rInfo"></p>
+<canvas id="certCanvas" width="800" height="600" style="max-width:100%"></canvas><br>
+<button class="btn primary" id="btnSave">保存图片</button>
+</div>
+</section>
+</div>
+<script>
+const SECTIONS = [{id:"fa",name:"日常发情",items:[{t:"随时随地发情",s:2,g:"u"},{t:"欲求不满",s:2,g:"u"},{t:"看见肉棒就发骚",s:3,g:"f"},{t:"鸡巴一天到晚硬着",s:3,g:"m"}]}];
+const RANKS = [{min:0,grade:"C",f:["纯情小白兔"],m:["纯情小公狗"]}];
+let S = {gender:null,sel:{}};
+function go(p){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on',el.id==='pg-'+p)); if(p==='pick')renderPick(); if(p==='result')renderResult();}
+function pool(){const gg=S.gender==='m'?'m':'f'; return SECTIONS.map(sec=>({...sec,items:sec.items.filter(i=>i.g==='u'||i.g===gg)}));}
+function picked(){const o=[]; pool().forEach(sec=>sec.items.forEach(it=>{if(S.sel[it.t])o.push(it)})); return o;}
+function renderPick(){
+  $('pickTitle').textContent = S.gender==='m'?'公狗认证':'母狗认证';
+  const P=pool();
+  $('sections').innerHTML = P.map(sec=>'<div><h3>'+sec.name+'</h3>'+sec.items.map(it=>'<button class="chip'+(S.sel[it.t]?' on':'')+'" data-t="'+it.t+'">'+it.t+'</button>').join('')+'</div>').join('');
+  update();
+}
+function update(){$('mCount').textContent='已选 '+picked().length+'条';}
+document.getElementById('sections').onclick=e=>{const c=e.target.closest('.chip'); if(!c)return; const t=c.dataset.t; S.sel[t]=!S.sel[t]; if(!S.sel[t])delete S.sel[t]; c.classList.toggle('on'); update();};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>S.gender=b.dataset.g);
+$('btnStart').onclick=()=>{if(!S.gender)return alert('请先选性别'); go('pick');};
+$('btnToResult').onclick=()=>{if(!picked().length)return alert('先选几条'); go('result');};
+function renderResult(){
+  const w=picked();
+  $('rTitle').textContent=(S.gender==='m'?'公狗':'母狗')+'认证';
+  $('rInfo').textContent='已选 '+w.length+'条';
+  const c=$('certCanvas'),ctx=c.getContext('2d');
+  ctx.fillStyle='#FBF3EA'; ctx.fillRect(0,0,800,600);
+  ctx.fillStyle='#D7263D'; ctx.font='bold 40px serif'; ctx.textAlign='center'; ctx.fillText('骚货认证',400,200);
+  ctx.fillText('已选 '+w.length+'条',400,280);
+}
+$('btnSave').onclick=()=>{const a=document.createElement('a'); a.href=$('certCanvas').toDataURL(); a.download='认证.jpg'; a.click();};
+$('ageYes').onclick=()=>{if(!$('ageChk').checked)return alert('请勾选'); $('mdAge').style.display='none';};
+function $(id){return document.getElementById(id);}
+</script>
+</body>
+</html>
